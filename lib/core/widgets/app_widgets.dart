@@ -10,7 +10,12 @@ import 'app_button.dart';
 import 'app_card.dart';
 
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader({super.key, required this.title, this.action, this.onAction});
+  const AppSectionHeader({
+    super.key,
+    required this.title,
+    this.action,
+    this.onAction,
+  });
 
   final String title;
   final String? action;
@@ -18,11 +23,38 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(child: Text(title, style: AppTextStyles.headingMedium)),
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: colors.gold,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTextStyles.headingMedium.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
         if (action != null)
-          TextButton(onPressed: onAction, child: Text(action!)),
+          TextButton.icon(
+            onPressed: onAction,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+            label: Text(action!),
+            style: TextButton.styleFrom(
+              foregroundColor: colors.goldDark,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
       ],
     );
   }
@@ -36,14 +68,22 @@ class AppBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
+    final effectiveColor = color == AppColors.gold ? colors.gold : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: effectiveColor.withValues(alpha: 0.11),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        border: Border.all(color: effectiveColor.withValues(alpha: 0.24)),
       ),
-      child: Text(label, style: AppTextStyles.label.copyWith(color: color)),
+      child: Text(
+        label,
+        style: AppTextStyles.label.copyWith(
+          color: effectiveColor,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -56,8 +96,18 @@ class AppStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      OfferingStatus.confirmed || PrayerStatus.answered || ScheduleStatus.confirmed || OrderStatus.ready => AppColors.success,
-      OfferingStatus.pending || PrayerStatus.received || PrayerStatus.praying || ScheduleStatus.pending || OrderStatus.received || OrderStatus.preparing => AppColors.pending,
+      OfferingStatus.confirmed ||
+      PrayerStatus.answered ||
+      ScheduleStatus.confirmed ||
+      OrderStatus.ready =>
+        AppColors.success,
+      OfferingStatus.pending ||
+      PrayerStatus.received ||
+      PrayerStatus.praying ||
+      ScheduleStatus.pending ||
+      OrderStatus.received ||
+      OrderStatus.preparing =>
+        AppColors.pending,
       _ => AppColors.error,
     };
     return AppBadge(label: statusLabel(status), color: color);
@@ -72,12 +122,16 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: colors.gold.withValues(alpha: 0.16),
       child: Text(
         name.split(' ').take(2).map((part) => part[0]).join(),
-        style: AppTextStyles.label.copyWith(color: AppColors.white),
+        style: AppTextStyles.label.copyWith(
+          color: colors.goldDark,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
@@ -90,23 +144,58 @@ class AppMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(metric.label, style: AppTextStyles.label),
-          const SizedBox(height: 8),
-          Text(metric.value, style: AppTextStyles.metric),
-          const SizedBox(height: 8),
-          Text(metric.change, style: AppTextStyles.label.copyWith(color: AppColors.success)),
-        ],
+      padding: EdgeInsets.zero,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.surfaceElevated,
+              colors.surface,
+              colors.sage.withValues(alpha: 0.10),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(metric.label, style: AppTextStyles.label),
+              const SizedBox(height: 8),
+              Text(
+                metric.value,
+                style: AppTextStyles.metric.copyWith(
+                  color: colors.textPrimary,
+                  fontSize: 28,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                metric.change,
+                style: AppTextStyles.label.copyWith(
+                  color: colors.success,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
 class AppEventCard extends StatelessWidget {
-  const AppEventCard({super.key, required this.event, required this.onTap, required this.onConfirm});
+  const AppEventCard(
+      {super.key,
+      required this.event,
+      required this.onTap,
+      required this.onConfirm});
 
   final ChurchEvent event;
   final VoidCallback onTap;
@@ -116,35 +205,122 @@ class AppEventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _DateBadge(date: event.date),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
+          _EventCover(event: event),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(event.title, style: AppTextStyles.headingMedium),
-                const SizedBox(height: 6),
-                Text('${event.time} • ${event.place}', style: AppTextStyles.bodyMedium),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    AppBadge(label: event.confirmed ? 'Confirmado' : 'Aberto'),
-                    AppSecondaryButton(
-                      label: event.confirmed ? 'Participando' : 'Quero participar',
-                      icon: Icons.check,
-                      onPressed: event.confirmed ? null : onConfirm,
-                    ),
-                  ],
+                _DateBadge(date: event.date),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(event.title, style: AppTextStyles.headingMedium),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${event.time} • ${event.place}',
+                        style: AppTextStyles.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          AppBadge(
+                            label: event.confirmed ? 'Confirmado' : 'Aberto',
+                            color: event.confirmed
+                                ? AppColors.success
+                                : AppColors.goldDark,
+                          ),
+                          AppSecondaryButton(
+                            label: event.confirmed
+                                ? 'Participando'
+                                : 'Quero participar',
+                            icon: Icons.check_rounded,
+                            onPressed: event.confirmed ? null : onConfirm,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EventCover extends StatelessWidget {
+  const _EventCover({required this.event});
+
+  final ChurchEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 16 / 8,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.ink,
+              AppColors.clay.withValues(alpha: 0.92),
+              AppColors.gold.withValues(alpha: 0.84),
+            ],
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -34,
+              top: -44,
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.cream.withValues(alpha: 0.14),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 18,
+              bottom: 18,
+              right: 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AppBadge(
+                    label: 'Agenda',
+                    color: AppColors.cream,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    event.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.headingLarge.copyWith(
+                      color: AppColors.cream,
+                      fontSize: 24,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -166,18 +342,36 @@ class AppNoticeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(notice.title, style: AppTextStyles.headingMedium)),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.gold.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  notice.isRead
+                      ? Icons.mark_email_read_outlined
+                      : Icons.campaign_rounded,
+                  color: AppColors.goldDark,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(notice.title, style: AppTextStyles.headingMedium),
+              ),
               if (!notice.isRead) const AppBadge(label: 'Novo'),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(notice.description, style: AppTextStyles.bodyMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             children: [
               AppBadge(label: notice.audience),
-              AppBadge(label: formatDate(notice.date), color: AppColors.textMuted),
+              AppBadge(
+                  label: formatDate(notice.date), color: AppColors.textMuted),
             ],
           ),
         ],
@@ -193,19 +387,50 @@ class _DateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+    const months = [
+      'JAN',
+      'FEV',
+      'MAR',
+      'ABR',
+      'MAI',
+      'JUN',
+      'JUL',
+      'AGO',
+      'SET',
+      'OUT',
+      'NOV',
+      'DEZ'
+    ];
     return Container(
-      width: 58,
+      width: 60,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppColors.gold.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.goldDark),
+        color: AppColors.ink,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.16),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Text('${date.day}', style: AppTextStyles.metric),
-          Text(months[date.month - 1], style: AppTextStyles.label.copyWith(color: AppColors.goldLight)),
+          Text(
+            '${date.day}',
+            style: AppTextStyles.metric.copyWith(
+              color: AppColors.cream,
+              fontSize: 22,
+            ),
+          ),
+          Text(
+            months[date.month - 1],
+            style: AppTextStyles.label.copyWith(
+              color: AppColors.goldLight,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );

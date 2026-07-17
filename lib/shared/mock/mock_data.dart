@@ -18,12 +18,12 @@ class MockData {
     enabledModules: AppModule.values,
   );
 
-  static const AppUser demoUser = AppUser(
-    id: 'user-joao',
+  static const AppUser initialUser = AppUser(
+    id: 'local-user',
     churchId: 'all-in',
-    name: 'João Silva',
-    email: 'demo@allin.com.br',
-    phone: '(11) 98888-7777',
+    name: 'Membro',
+    email: '',
+    phone: '',
     avatarUrl: '',
     role: UserRole.member,
     ministries: ['Membros'],

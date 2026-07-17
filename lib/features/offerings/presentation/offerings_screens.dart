@@ -84,7 +84,7 @@ class _OfferingCategories extends ConsumerWidget {
         return AppCard(
           onTap: () {
             ref.read(selectedOfferingCategoryProvider.notifier).state = item.$1;
-            context.go('/offerings/new');
+            context.push('/offerings/new');
           },
           child: Row(
             children: [
@@ -143,7 +143,7 @@ class _OfferingNewScreenState extends ConsumerState<OfferingNewScreen> {
             icon: Icons.arrow_forward,
             onPressed: () {
               ref.read(selectedOfferingAmountProvider.notifier).state = double.tryParse(_amount.text.replaceAll(',', '.')) ?? 0;
-              context.go('/offerings/payment');
+              context.push('/offerings/payment');
             },
           ),
         ],
@@ -183,9 +183,9 @@ class OfferingPaymentScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           AppCard(child: SelectableText('pix@allinministerio.com.br', style: AppTextStyles.bodyLarge)),
           const SizedBox(height: 18),
-          AppPrimaryButton(label: 'Já realizei o pagamento', icon: Icons.check, onPressed: () => context.go('/offerings/receipt')),
+          AppPrimaryButton(label: 'Já realizei o pagamento', icon: Icons.check, onPressed: () => context.push('/offerings/receipt')),
           const SizedBox(height: 12),
-          AppSecondaryButton(label: 'Enviar comprovante', icon: Icons.upload_file, onPressed: () => context.go('/offerings/receipt')),
+          AppSecondaryButton(label: 'Enviar comprovante', icon: Icons.upload_file, onPressed: () => context.push('/offerings/receipt')),
         ],
       ),
     );
@@ -220,7 +220,7 @@ class _OfferingReceiptScreenState extends State<OfferingReceiptScreen> {
                 children: [
                   Icon(_selected ? Icons.image : Icons.upload_file, size: 54, color: AppColors.gold),
                   const SizedBox(height: 10),
-                  Text(_selected ? 'comprovante_demo.jpg' : 'Selecionar imagem da galeria', style: AppTextStyles.bodyLarge),
+                  Text(_selected ? 'comprovante.jpg' : 'Selecionar imagem da galeria', style: AppTextStyles.bodyLarge),
                 ],
               ),
             ),

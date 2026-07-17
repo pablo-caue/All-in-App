@@ -9,9 +9,19 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
+      decoration: BoxDecoration(
+        color: colors.background,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            colors.background,
+            colors.background,
+            colors.surfaceLight.withValues(alpha: 0.36),
+          ],
+        ),
       ),
       child: child,
     );

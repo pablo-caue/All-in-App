@@ -4,13 +4,13 @@ Plataforma digital para igrejas, criada inicialmente para o Ministério All In e
 
 ## Visão geral
 
-Esta primeira versão é um protótipo Flutter executável, navegável e com dados simulados locais. O app centraliza avisos, eventos, cantina, ofertas, pedidos de oração, escalas, repertório, equipes, visitantes, notificações, perfil e uma visão pastoral resumida.
+Esta primeira versão é um protótipo Flutter executável, navegável e integrado ao Keycloak para autenticação. O app centraliza avisos, eventos, cantina, ofertas, pedidos de oração, escalas, repertório, equipes, visitantes, notificações, perfil e uma visão pastoral resumida.
 
 ## Funcionalidades
 
 - Splash screen com identidade ALL IN.
 - Onboarding em três etapas.
-- Login de demonstração.
+- Login real via Keycloak.
 - Home personalizada para membro, músico e pastor.
 - Avisos com filtros e tela de detalhes.
 - Eventos com tabs, detalhes e confirmação local.
@@ -87,10 +87,24 @@ flutter pub get
 flutter run
 ```
 
-## Credenciais de demonstração
+## Autenticação
 
-- E-mail: `demo@allin.com.br`
-- Senha: `123456`
+O app autentica no Keycloak configurado para o realm `all-in` e client público `all-in-mobile`.
+
+Para rodar no iPhone físico apontando para sua API local:
+
+```bash
+flutter run -d 00008130-001479DC2691001C --dart-define=API_BASE_URL=http://192.168.15.4:8080
+```
+
+Por padrão, o app infere o Keycloak na mesma máquina da API, usando a porta `8090`.
+Se precisar apontar manualmente:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=http://192.168.15.4:8080 \
+  --dart-define=KEYCLOAK_BASE_URL=http://192.168.15.4:8090
+```
 
 ## Logo
 

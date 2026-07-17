@@ -21,7 +21,7 @@ class PrayersScreen extends ConsumerWidget {
       length: 2,
       child: AppScaffold(
         title: 'Pedidos de oração',
-        actions: [IconButton(onPressed: () => context.go('/prayers/new'), icon: const Icon(Icons.add))],
+        actions: [IconButton(onPressed: () => context.push('/prayers/new'), icon: const Icon(Icons.add))],
         child: Column(
           children: [
             AppCard(child: Text('${prayers.length} pedidos acompanhados pela igreja.', style: AppTextStyles.bodyLarge)),

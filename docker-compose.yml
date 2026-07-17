@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: allin_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: allin_db
+      POSTGRES_USER: allin_user
+      POSTGRES_PASSWORD: allin_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - allin_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  allin_postgres_data:

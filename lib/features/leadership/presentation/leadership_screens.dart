@@ -49,7 +49,7 @@ class LeadershipScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          AppPrimaryButton(label: 'Dashboard financeiro', icon: Icons.insights, onPressed: () => context.go('/leadership/finance')),
+          AppPrimaryButton(label: 'Dashboard financeiro', icon: Icons.insights, onPressed: () => context.push('/leadership/finance')),
           const SizedBox(height: 20),
           const _CompactList(title: 'Pedidos recentes', items: ['Maria Mendes', 'João Paulo', 'Ana Luiza', 'Pedro Henrique']),
           const _CompactList(title: 'Visitantes recentes', items: ['Lucas Ferreira', 'Juliana Souza', 'Marcos Lima', 'Carla Rocha']),

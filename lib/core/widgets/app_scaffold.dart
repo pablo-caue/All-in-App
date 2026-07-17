@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter/services.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import 'app_background.dart';
 
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
@@ -19,25 +20,47 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: title == null
-          ? null
-          : AppBar(
-              backgroundColor: AppColors.background,
-              surfaceTintColor: Colors.transparent,
-              leading:
-                  showBack ? const BackButton(color: AppColors.white) : null,
-              title: Text(title!),
-              actions: actions,
-            ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 980),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
-              child: child,
+    final colors = context.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canPop = Navigator.of(context).canPop();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: colors.background,
+        extendBodyBehindAppBar: false,
+        appBar: title == null
+            ? null
+            : AppBar(
+                backgroundColor: colors.background,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                leading: showBack || canPop
+                    ? BackButton(color: colors.textPrimary)
+                    : null,
+                title: Text(title!),
+                actions: actions,
+              ),
+        body: AppBackground(
+          child: SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 980),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    title == null ? AppSpacing.md : AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: child,
+                ),
+              ),
             ),
           ),
         ),

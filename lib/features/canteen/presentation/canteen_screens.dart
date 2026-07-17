@@ -24,7 +24,7 @@ class CanteenScreen extends ConsumerWidget {
       title: 'Cantina de Hoje',
       actions: [
         IconButton(
-          onPressed: () => context.go('/canteen/cart'),
+          onPressed: () => context.push('/canteen/cart'),
           icon: Badge(label: Text('${cart.fold<int>(0, (sum, item) => sum + item.quantity)}'), child: const Icon(Icons.shopping_cart_outlined)),
         ),
       ],
@@ -131,7 +131,7 @@ class CartScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          AppPrimaryButton(label: 'Reservar pedido', icon: Icons.check, onPressed: cart.isEmpty ? null : () => context.go('/canteen/checkout')),
+          AppPrimaryButton(label: 'Reservar pedido', icon: Icons.check, onPressed: cart.isEmpty ? null : () => context.push('/canteen/checkout')),
         ],
       ),
     );
@@ -159,7 +159,7 @@ class CheckoutScreen extends ConsumerWidget {
             onPressed: () {
               ref.read(orderProvider.notifier).create(cart);
               ref.read(cartProvider.notifier).clear();
-              context.go('/canteen/confirmed');
+              context.pushReplacement('/canteen/confirmed');
             },
           ),
         ],
@@ -176,6 +176,7 @@ class OrderConfirmedScreen extends ConsumerWidget {
     final order = ref.watch(orderProvider);
     return AppScaffold(
       title: 'Pedido confirmado',
+      showBack: true,
       child: ListView(
         children: [
           Text('Pedido confirmado!', style: AppTextStyles.displayLarge),
@@ -192,7 +193,7 @@ class OrderConfirmedScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          AppPrimaryButton(label: 'Avançar status demo', icon: Icons.fast_forward, onPressed: () => ref.read(orderProvider.notifier).nextStatus()),
+          AppPrimaryButton(label: 'Atualizar status', icon: Icons.fast_forward, onPressed: () => ref.read(orderProvider.notifier).nextStatus()),
           const SizedBox(height: 12),
           AppSecondaryButton(label: 'Voltar para cantina', icon: Icons.restaurant, onPressed: () => context.go('/canteen')),
         ],

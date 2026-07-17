@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,14 +6,23 @@ import '../mock/mock_data.dart';
 import '../models/app_models.dart';
 import '../models/enums.dart';
 
-final currentUserProvider = StateNotifierProvider<UserController, AppUser>((ref) {
+final appThemeModeProvider = StateProvider<ThemeMode>((ref) {
+  return ThemeMode.light;
+});
+
+final currentUserProvider =
+    StateNotifierProvider<UserController, AppUser>((ref) {
   return UserController();
 });
 
 class UserController extends StateNotifier<AppUser> {
-  UserController() : super(MockData.demoUser);
+  UserController() : super(MockData.initialUser);
 
-  void changeDemoRole(UserRole role) {
+  void setUser(AppUser user) {
+    state = user;
+  }
+
+  void changeRole(UserRole role) {
     final ministries = switch (role) {
       UserRole.musician => ['Louvor', 'Teclado'],
       UserRole.volunteer => ['Recepção', 'Mídia'],
@@ -38,7 +48,8 @@ class UserController extends StateNotifier<AppUser> {
   }
 }
 
-final noticesProvider = StateNotifierProvider<NoticesController, List<Notice>>((ref) {
+final noticesProvider =
+    StateNotifierProvider<NoticesController, List<Notice>>((ref) {
   return NoticesController();
 });
 
@@ -52,7 +63,8 @@ class NoticesController extends StateNotifier<List<Notice>> {
   }
 }
 
-final eventsProvider = StateNotifierProvider<EventsController, List<ChurchEvent>>((ref) {
+final eventsProvider =
+    StateNotifierProvider<EventsController, List<ChurchEvent>>((ref) {
   return EventsController();
 });
 
@@ -67,7 +79,8 @@ class EventsController extends StateNotifier<List<ChurchEvent>> {
   }
 }
 
-final cartProvider = StateNotifierProvider<CartController, List<CartItem>>((ref) {
+final cartProvider =
+    StateNotifierProvider<CartController, List<CartItem>>((ref) {
   return CartController();
 });
 
@@ -84,7 +97,9 @@ class CartController extends StateNotifier<List<CartItem>> {
     }
     state = [
       for (final item in state)
-        item.product.id == product.id ? item.copyWith(quantity: item.quantity + 1) : item,
+        item.product.id == product.id
+            ? item.copyWith(quantity: item.quantity + 1)
+            : item,
     ];
   }
 
@@ -107,7 +122,8 @@ double cartTotal(List<CartItem> items) {
   return items.fold(0, (sum, item) => sum + item.subtotal);
 }
 
-final orderProvider = StateNotifierProvider<OrderController, CanteenOrder?>((ref) {
+final orderProvider =
+    StateNotifierProvider<OrderController, CanteenOrder?>((ref) {
   return OrderController();
 });
 
@@ -136,14 +152,16 @@ class OrderController extends StateNotifier<CanteenOrder?> {
   }
 }
 
-final prayersProvider = StateNotifierProvider<PrayersController, List<PrayerRequest>>((ref) {
+final prayersProvider =
+    StateNotifierProvider<PrayersController, List<PrayerRequest>>((ref) {
   return PrayersController();
 });
 
 class PrayersController extends StateNotifier<List<PrayerRequest>> {
   PrayersController() : super(MockData.prayers);
 
-  void add(String title, String description, PrayerVisibility visibility, bool anonymous) {
+  void add(String title, String description, PrayerVisibility visibility,
+      bool anonymous) {
     state = [
       PrayerRequest(
         id: const Uuid().v4(),
@@ -160,7 +178,8 @@ class PrayersController extends StateNotifier<List<PrayerRequest>> {
   }
 }
 
-final scheduleProvider = StateNotifierProvider<ScheduleController, List<ScheduleMember>>((ref) {
+final scheduleProvider =
+    StateNotifierProvider<ScheduleController, List<ScheduleMember>>((ref) {
   return ScheduleController();
 });
 
@@ -175,5 +194,6 @@ class ScheduleController extends StateNotifier<List<ScheduleMember>> {
   }
 }
 
-final selectedOfferingCategoryProvider = StateProvider<OfferingCategoryType?>((ref) => null);
+final selectedOfferingCategoryProvider =
+    StateProvider<OfferingCategoryType?>((ref) => null);
 final selectedOfferingAmountProvider = StateProvider<double>((ref) => 0);

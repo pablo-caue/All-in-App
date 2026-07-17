@@ -4,7 +4,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_radius.dart';
 import '../../app/theme/app_spacing.dart';
 
-class AppCard extends StatelessWidget {
+class AppCard extends StatefulWidget {
   const AppCard({
     super.key,
     required this.child,
@@ -19,33 +19,60 @@ class AppCard extends StatelessWidget {
   final bool highlight;
 
   @override
+  State<AppCard> createState() => _AppCardState();
+}
+
+class _AppCardState extends State<AppCard> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (widget.onTap == null || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colors = context.palette;
+    final radius = widget.highlight ? AppRadius.xl : AppRadius.large;
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      padding: padding,
+      padding: widget.padding,
       decoration: BoxDecoration(
-        color: highlight ? AppColors.surfaceElevated : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.regular),
+        color: widget.highlight ? colors.surfaceElevated : colors.surface,
+        borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: highlight
-              ? AppColors.goldDark.withValues(alpha: 0.7)
-              : AppColors.border,
+          color: widget.highlight
+              ? colors.gold.withValues(alpha: 0.42)
+              : colors.border.withValues(alpha: 0.86),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x24000000),
-            blurRadius: 10,
-            offset: Offset(0, 4),
+            color: colors.ink.withValues(alpha: widget.highlight ? 0.18 : 0.10),
+            blurRadius: widget.highlight ? 34 : 24,
+            offset: const Offset(0, 14),
           ),
         ],
       ),
-      child: child,
+      child: widget.child,
     );
-    if (onTap == null) return card;
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.regular),
-      onTap: onTap,
-      child: card,
+    if (widget.onTap == null) return card;
+    return Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.985 : 1,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(radius),
+            onTap: widget.onTap,
+            child: card,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -24,7 +24,7 @@ class RepertoireScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: AppCard(
-                onTap: () => context.go('/repertoire/${song.id}'),
+                onTap: () => context.push('/repertoire/${song.id}'),
                 child: Row(
                   children: [
                     AppBadge(label: '${song.order}'),
